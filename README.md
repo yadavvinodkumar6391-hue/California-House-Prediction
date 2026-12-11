@@ -1,253 +1,136 @@
-# California Housing Price Prediction Using Deep Neural Networks
+# California Housing Price Prediction Using Neural Networks
 
-## Project Overview
+## Overview
 
-This project aims to predict median house prices in California
-using a Deep Neural Network (DNN). The project includes
-Exploratory Data Analysis (EDA), data preprocessing, neural
-network development, L2 regularization, hyperparameter tuning
-using GridSearchCV, and model performance evaluation.
-
-The objective is to minimize prediction error and improve
-the generalization capability of the model.
+This project implements a feedforward artificial neural network (ANN) to predict median house values in California census block groups. It combines exploratory data analysis, feature standardization, manually selected hyperparameters, L2 regularization, and adaptive learning rate scheduling using TensorFlow/Keras. No Grid Search or Random Search is used.
 
 ## Dataset
 
-The California Housing dataset is obtained from Scikit-learn
-using `fetch_california_housing()`.
-
-- Total samples: 20,640
-- Input features: 8
-- Target variable: Median House Value
-- Problem type: Regression
-
-### Dataset Features
+The California Housing dataset is loaded using `sklearn.datasets.fetch_california_housing`. It is derived from the 1990 U.S. census and contains 20,640 observations, eight numerical input features, and one regression target.
 
 | Feature | Description |
-|---------|-------------|
+|---|---|
 | MedInc | Median income |
 | HouseAge | Median house age |
-| AveRooms | Average number of rooms |
-| AveBedrms | Average number of bedrooms |
+| AveRooms | Average rooms per household |
+| AveBedrms | Average bedrooms per household |
 | Population | Block group population |
 | AveOccup | Average household occupancy |
-| Latitude | Geographical latitude |
-| Longitude | Geographical longitude |
-| MedHouseVal | Median house value (Target) |
+| Latitude | Geographic latitude |
+| Longitude | Geographic longitude |
+| MedHouseVal | Target: median house value in units of $100,000 |
 
-The target variable is expressed in units of $100,000.
+## Methodology
 
-## Technologies and Libraries
+1. Load and inspect the dataset, including missing values and duplicate records (none were found).
+2. Perform exploratory data analysis using histograms, box plots, a correlation heatmap, income-versus-price scatter plots, and geographical price visualization.
+3. Split the dataset into training, validation, and test sets.
+4. Fit `StandardScaler` on the training features and transform validation and test features using the same scaler to avoid data leakage.
+5. Train a fully connected neural network using Adam, L2 regularization, early stopping, and learning rate reduction.
+6. Evaluate predictions on the held-out test set and visualize actual versus predicted values and residual errors.
 
-- Python
-- NumPy
-- Pandas
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- TensorFlow
-- Keras
-- SciKeras
-- Jupyter Notebook
+### Data split
 
-## Project Workflow
-
-1. Load California Housing dataset
-2. Exploratory Data Analysis (EDA)
-3. Data preprocessing
-4. Train, validation and test split
-5. Feature standardization
-6. Neural network development
-7. Hyperparameter tuning using GridSearchCV
-8. Model training with early stopping
-9. Model evaluation
-10. House price prediction
-
-## Exploratory Data Analysis (EDA)
-
-The following EDA operations are performed:
-
-- Dataset information and statistical summary
-- Missing value analysis
-- Duplicate record detection
-- Feature distribution analysis
-- Target variable distribution
-- Correlation matrix and heatmap
-- Outlier detection using boxplots
-- Median income versus house price analysis
-- Geographical distribution of house prices
-
-## Data Preprocessing
-
-- Separate input features and target variable.
-- Remove duplicate records, if present.
-- Split the dataset into training, validation and testing sets.
-- Standardize features using StandardScaler.
-
-### Dataset Split
-
-| Dataset | Percentage |
-|---------|------------|
-| Training | 64% |
-| Validation | 16% |
-| Testing | 20% |
+| Set | Samples | Approximate share |
+|---|---:|---:|
+| Training | 13,209 | 64% |
+| Validation | 3,303 | 16% |
+| Test | 4,128 | 20% |
 
 ## Neural Network Architecture
 
-The initial neural network consists of three hidden layers.
+```text
+Input (8 features)
+    ↓
+Dense (256, ReLU)
+    ↓
+Dense (128, ReLU)
+    ↓
+Dense (64, ReLU)
+    ↓
+Dense (32, ReLU)
+    ↓
+Dense (1, Linear)
+```
 
-| Layer | Neurons | Activation |
-|-------|---------|------------|
-| Input Layer | 8 | None |
-| Hidden Layer 1 | 128 | ReLU |
-| Hidden Layer 2 | 64 | ReLU |
-| Hidden Layer 3 | 32 | ReLU |
-| Output Layer | 1 | Linear |
+The hidden layers use He normal initialization and L2 kernel regularization. The linear output produces a continuous house-value prediction. The model has 45,569 trainable parameters.
 
-L2 regularization is applied to the hidden layers to
-control overfitting.
+### Hyperparameters
 
-The final architecture is selected using GridSearchCV.
-
-## Hyperparameter Tuning
-
-GridSearchCV with 3-fold cross-validation is used to find
-the best combination of hyperparameters.
-
-| Hyperparameter | Search Values |
-|----------------|---------------|
-| Hidden Layers | 2, 3 |
-| Initial Neurons | 64, 128 |
-| Optimizer | Adam, RMSprop |
-| Learning Rate | 0.001, 0.0001 |
-| L2 Regularization | 0.0001, 0.001 |
-| Batch Size | 32, 64 |
-| Epochs | 50 |
-| Cross-Validation | 3 |
-
-- Total hyperparameter combinations: 64
-- Total cross-validation fits: 192
-- Scoring metric: Negative Mean Squared Error
-
-A Scikit-learn pipeline is used to prevent data leakage
-during cross-validation.
-
-## Model Optimization
-
-The following techniques are used to improve model
-performance:
-
-- Feature standardization
-- Multiple hidden layers
-- ReLU activation function
-- Adam and RMSprop optimizers
-- L2 regularization
-- GridSearchCV
-- Early stopping
-
-Early stopping monitors validation loss with a patience
-of 10 epochs and restores the best model weights.
-
-## Model Evaluation
-
-The model is evaluated using the following metrics:
-
-- Mean Squared Error (MSE)
-- Mean Absolute Error (MAE)
-- Root Mean Squared Error (RMSE)
-- R-squared Score (R²)
+| Parameter | Value |
+|---|---|
+| Optimizer | Adam |
+| Initial learning rate | 0.001 |
+| L2 coefficient | 0.00001 |
+| Batch size | 32 |
+| Maximum epochs | 300 |
+| Loss function | Mean squared error (MSE) |
+| Early stopping patience | 25 epochs |
+| Restore best weights | True |
+| Learning rate reduction patience | 8 epochs |
+| Learning rate reduction factor | 0.5 |
+| Minimum learning rate | 0.000001 |
+| Callback monitor | Validation loss |
+| Random seed | 42 |
 
 ## Results
 
-The final results are obtained after training and
-hyperparameter optimization.
+The saved notebook records training through epoch 82 and the following held-out test results:
 
-| Evaluation Metric | Result |
-|-------------------|--------|
-| Best Cross-Validation MSE | To be updated |
-| Training Loss | To be updated |
-| Validation Loss | To be updated |
-| Test MSE | To be updated |
-| Test MAE | To be updated |
-| Test RMSE | To be updated |
-| R² Score | To be updated |
+| Metric | Value |
+|---|---:|
+| Mean squared error (MSE) | 0.278324 |
+| Mean absolute error (MAE) | 0.348560 |
+| Root mean squared error (RMSE) | 0.527564 |
+| R² score | 0.787606 |
+| Test loss (MSE + L2 penalty) | 0.289589 |
+| Minimum training loss | 0.163368 |
+| Minimum validation loss | 0.302580 |
 
-## Visualizations
+The model explains approximately 78.76% of the variance in the held-out target values. The MAE corresponds to approximately $34,856 and the RMSE to approximately $52,756 in the dataset's original dollar units. These are historical housing values, not current market estimates.
 
-The project includes the following visualizations:
+The notebook includes training and validation loss curves, an actual-versus-predicted scatter plot, and a residual error distribution.
 
-- Feature distribution histograms
-- Correlation heatmap
-- Outlier detection boxplots
-- Geographical distribution of house prices
-- Training and validation loss curves
-- Actual versus predicted house prices
-- Residual error distribution
+## Technologies Used
 
-## Repository Structure
+- Python
+- TensorFlow / Keras
+- Scikit-learn
+- NumPy and Pandas
+- Matplotlib and Seaborn
+- Jupyter Notebook
+
+## Installation and Usage
+
+Install the required libraries:
+
+```bash
+pip install tensorflow scikit-learn numpy pandas matplotlib seaborn notebook
+```
+
+Launch the notebook:
+
+```bash
+jupyter notebook "california_house_prediction (3).ipynb"
+```
+
+Run all cells in order. Internet access may be required on the first run to download the dataset. Training results may vary with software versions and hardware.
+
+## Project Structure
 
 ```text
-California-Housing-Price-Prediction/
-│
-├── California_housing_Dataset.ipynb
-├── requirements.txt
+.
+├── california_house_prediction (3).ipynb
 └── README.md
 ```
 
-## Installation
+## Limitations and Future Scope
 
-Install the required Python libraries:
+- The dataset reflects historical census data rather than current housing prices.
+- The manually chosen architecture is not established as globally optimal.
+- Future work could compare the ANN with linear regression and tree-based models, investigate spatial validation, and save the trained model and scaler for inference.
 
-```bash
-pip install numpy pandas matplotlib seaborn scikit-learn tensorflow scikeras jupyter
-```
+## Reference
 
-Alternatively, install dependencies using:
-
-```bash
-pip install -r requirements.txt
-```
-
-## How to Run
-
-1. Clone or download the repository.
-2. Install the required dependencies.
-3. Launch Jupyter Notebook.
-
-```bash
-jupyter notebook
-```
-
-4. Open `California_housing_Dataset.ipynb`.
-5. Execute all cells sequentially.
-6. Analyze the best hyperparameters and model performance.
-
-## Future Improvements
-
-- Bayesian hyperparameter optimization
-- Feature engineering
-- Comparison with Random Forest and XGBoost
-- Experiment with different activation functions
-- Deployment using Streamlit or Flask
-
-## Conclusion
-
-This project demonstrates the application of Deep Neural
-Networks to a real-world regression problem. Exploratory
-data analysis, L2 regularization, early stopping and
-hyperparameter optimization are employed to improve
-prediction performance and control overfitting.
-
-## Author
-
-**Vinod Kumar Yadav**
-
-M.Tech in Computer Science  
-Indian Statistical Institute (ISI), Kolkata
-
-## References
-
-- Scikit-learn: https://scikit-learn.org/
-- TensorFlow: https://www.tensorflow.org/
-- Keras: https://keras.io/
-- SciKeras: https://adriangb.com/scikeras/
+- [Scikit-learn California Housing dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html)
+- Pace, R. Kelley and Ronald Barry. *Sparse Spatial Autoregressions*. Statistics & Probability Letters, 33 (1997), 291–297.
