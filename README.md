@@ -20,6 +20,7 @@ The California Housing dataset is loaded using `sklearn.datasets.fetch_californi
 | Longitude | Geographic longitude |
 | MedHouseVal | Target: median house value in units of $100,000 |
 
+[Run the notebook in Google Colab](https://colab.research.google.com/drive/18ltIiCaWI09jwcVvkx6B3W8hlDryV-B6?usp=sharing)
 ## Methodology
 
 1. Load and inspect the dataset, including missing values and duplicate records (none were found).
